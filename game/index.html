@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKYHOLD</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe8f7; }
+  #game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: 12%;
+    transform: translateX(-50%);
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    background: rgba(12, 26, 38, 0.55);
+    color: #f2f8ff;
+    font: 0.95rem/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #hint.hidden { opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="SKYHOLD: a floating island in the sky, walked in first person"></canvas>
+<div id="hint">Click to look around &middot; WASD to walk &middot; Space to jump &middot; Esc to release</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
