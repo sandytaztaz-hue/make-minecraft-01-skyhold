@@ -1,0 +1,49 @@
+{
+  "browser": "Google Chrome (headed, --app window, CDP screenshots)",
+  "viewport": "1280x800",
+  "capturedAt": "2026-11-29T13:07:52.663Z",
+  "titleCheck": {
+    "attempted": true,
+    "before": "{\"hidden\":false,\"started\":false,\"titleClass\":true}",
+    "after": "{\"hidden\":true,\"started\":true,\"titleClass\":false,\"audio\":true,\"frames\":50}",
+    "afterParsed": {
+      "hidden": true,
+      "started": true,
+      "titleClass": false,
+      "audio": true,
+      "frames": 50
+    },
+    "pass": true
+  },
+  "consoleErrors": [],
+  "shots": [
+    {
+      "scene": "title",
+      "file": "screenshots/01-title.png",
+      "bytes": 647077,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "scene": "cave",
+      "file": "screenshots/02-cave-sunstone.png",
+      "bytes": 225131,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "scene": "bridge",
+      "file": "screenshots/03-bridge.png",
+      "bytes": 69794,
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "scene": "warning",
+      "file": "screenshots/04-warning.png",
+      "bytes": 169835,
+      "width": 1280,
+      "height": 800
+    }
+  ]
+}

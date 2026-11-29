@@ -1,0 +1,462 @@
+{
+  "project": "SKYHOLD",
+  "tagline": "A floating voxel island held up by what you dig out of it.",
+  "generatedAt": "2026-11-29T13:09:26.154Z",
+  "outputDir": "out",
+  "entry": "game/index.html",
+  "run": "node serve.mjs  ->  http://localhost:8080",
+  "controls": {
+    "play": "title screen Play button (or Enter)",
+    "move": "WASD, Space to jump",
+    "mine": "left click (adds lift)",
+    "place": "right click (adds weight)",
+    "blocks": "1-6 grass, dirt, stone, wood, leaves, lantern",
+    "release": "Esc"
+  },
+  "source": {
+    "files": [
+      {
+        "path": "game/index.html",
+        "bytes": 16590,
+        "sha256": "f1b9ceaa96c66ab4eb673647fe46384de02b4a95caf4ae24db9521dbc72d8d72"
+      },
+      {
+        "path": "game/src/blocks.js",
+        "bytes": 4195,
+        "sha256": "4cc2d7b6a56fe10a35e7cbed59a1c6edaf87e95d13e4a3b90621db66f6367a07"
+      },
+      {
+        "path": "game/src/clouds.js",
+        "bytes": 4037,
+        "sha256": "2ecf86ebb0fb2d0129dbcbf7a84efc2ff20f0af780823f5f274bbfa16ac5e471"
+      },
+      {
+        "path": "game/src/hud.js",
+        "bytes": 6381,
+        "sha256": "a3e0ee16fd1647e591ea92529fd054f7d5405925689793334e916d1be3030fc6"
+      },
+      {
+        "path": "game/src/input.js",
+        "bytes": 3482,
+        "sha256": "ef889aefd10580ece41c03b38db9910bb956c8a68313b23c8befa73fb805c5c3"
+      },
+      {
+        "path": "game/src/island.js",
+        "bytes": 5439,
+        "sha256": "12f137e7e5472c0e6b73bc75c912225dc12359977a414721ac430c40a0cb3bf5"
+      },
+      {
+        "path": "game/src/main.js",
+        "bytes": 10751,
+        "sha256": "f2abc44abfa666c8262b6f74083058f8436a86c9d52715e2f7ead1f68b178414"
+      },
+      {
+        "path": "game/src/player.js",
+        "bytes": 5870,
+        "sha256": "256727468618fff59eb34a895d5838a697b6480c7c6f4cc46f1798c630646296"
+      },
+      {
+        "path": "game/src/random.js",
+        "bytes": 1867,
+        "sha256": "fef9563d09b974ab394a37b6fb63c5815d4ccaee65c823e9e76606649ed37e5b"
+      },
+      {
+        "path": "game/src/sfx.js",
+        "bytes": 4499,
+        "sha256": "65a69492feef3560575a7c775c7b94b3dba1e193f9b09b1d8364d655b333bc71"
+      },
+      {
+        "path": "game/src/shots.js",
+        "bytes": 5856,
+        "sha256": "7fa398fba1e8cc5e3fb80e04c45cc1a9d96abf3cea1aedf3daa8263b5076158a"
+      },
+      {
+        "path": "game/src/sky.js",
+        "bytes": 4375,
+        "sha256": "71a0ffd837eddb3b6a6db4f49bcc5b7f5e91a6be8caf1d14554e9ad0b102137c"
+      },
+      {
+        "path": "game/src/world.js",
+        "bytes": 6121,
+        "sha256": "bfc74b6af4efa7bcd57994bbffb25cfa41e7b61f07ec1fd24e4839273b79d934"
+      },
+      {
+        "path": "game/vendor/three.module.min.js",
+        "bytes": 682185,
+        "sha256": "54f21cfd2d0251ad8a406fb94f290c8c8086303f20ebdbf2f261edf5f55d5e96"
+      },
+      {
+        "path": "serve.mjs",
+        "bytes": 2327,
+        "sha256": "ac84b000ce2179038e631f50805b2b6f55a239eacbc5f791dd83d1fa8cef28ef"
+      },
+      {
+        "path": "tools/capture.mjs",
+        "bytes": 11129,
+        "sha256": "9dd8c368ae8c73cb74d5dccedcd35b73a23b8634ad5395926c545f1badf16c13"
+      },
+      {
+        "path": "tools/selftest.mjs",
+        "bytes": 8917,
+        "sha256": "cc5adde551ca7915b93f9af91675926e45a03c2efb96bb25116896afd547d4b0"
+      },
+      {
+        "path": "tools/verify.mjs",
+        "bytes": 6675,
+        "sha256": "26d221909e793bbe8b2d467d1bd539fbff84d516ea780c359648a7e625ad0518"
+      }
+    ],
+    "totalBytes": 790696
+  },
+  "screenshots": [
+    {
+      "path": "screenshots/01-title.png",
+      "bytes": 647077,
+      "width": 1280,
+      "height": 800,
+      "sha256": "888c7463179bbcee3e5999c4593a53e27bec11f0006ddb099219cdc3631ea032"
+    },
+    {
+      "path": "screenshots/02-cave-sunstone.png",
+      "bytes": 225131,
+      "width": 1280,
+      "height": 800,
+      "sha256": "d26c1ec5a039038ba39c234b522d239a36e45f5cf2bbbff2131f7be65dd47fcb"
+    },
+    {
+      "path": "screenshots/03-bridge.png",
+      "bytes": 69794,
+      "width": 1280,
+      "height": 800,
+      "sha256": "632dcad2a2d4c8b5a038e35c9026ecec7ce1a7364f376541db88d6b32765b2a0"
+    },
+    {
+      "path": "screenshots/04-warning.png",
+      "bytes": 169835,
+      "width": 1280,
+      "height": 800,
+      "sha256": "55b165a309b78c79bdbaa266eda75e7a170e45d15fc9940df4fe5c2daa979b97"
+    }
+  ],
+  "checks": {
+    "source": {
+      "pass": true,
+      "syntax": [
+        {
+          "ok": true,
+          "message": "blocks.js parses"
+        },
+        {
+          "ok": true,
+          "message": "clouds.js parses"
+        },
+        {
+          "ok": true,
+          "message": "hud.js parses"
+        },
+        {
+          "ok": true,
+          "message": "input.js parses"
+        },
+        {
+          "ok": true,
+          "message": "island.js parses"
+        },
+        {
+          "ok": true,
+          "message": "main.js parses"
+        },
+        {
+          "ok": true,
+          "message": "player.js parses"
+        },
+        {
+          "ok": true,
+          "message": "random.js parses"
+        },
+        {
+          "ok": true,
+          "message": "sfx.js parses"
+        },
+        {
+          "ok": true,
+          "message": "shots.js parses"
+        },
+        {
+          "ok": true,
+          "message": "sky.js parses"
+        },
+        {
+          "ok": true,
+          "message": "world.js parses"
+        }
+      ],
+      "dom": [
+        {
+          "ok": true,
+          "message": "hud.js: #hud exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: #hint exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: #toast exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: #ending exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-altitude-fill] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-altitude-value] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-weight-fill] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-weight-value] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-weight-cap] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-sunstones] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-selected] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-slots] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-ending-card] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-ending-kicker] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-ending-title] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-ending-body] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-ending-sunstones] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-ending-time-row] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: [data-ending-time] exists"
+        },
+        {
+          "ok": true,
+          "message": "hud.js: .altitude exists"
+        },
+        {
+          "ok": true,
+          "message": "main.js: #game exists"
+        },
+        {
+          "ok": true,
+          "message": "main.js: #title exists"
+        },
+        {
+          "ok": true,
+          "message": "main.js: [data-play] exists"
+        },
+        {
+          "ok": true,
+          "message": "main.js: [data-restart] exists"
+        },
+        {
+          "ok": true,
+          "message": "shots.js: #title exists"
+        },
+        {
+          "ok": true,
+          "message": "shots.js: #shot-warning-style exists"
+        },
+        {
+          "ok": true,
+          "message": "shots.js: #ending exists"
+        },
+        {
+          "ok": true,
+          "message": "data-play (title Play button) exists"
+        },
+        {
+          "ok": true,
+          "message": "data-restart (restart button) exists"
+        },
+        {
+          "ok": true,
+          "message": "data-altitude-fill (altitude gauge fill) exists"
+        },
+        {
+          "ok": true,
+          "message": "data-slots (hotbar slots) exists"
+        },
+        {
+          "ok": true,
+          "message": "data-sunstones (sunstone tally) exists"
+        },
+        {
+          "ok": true,
+          "message": "title, HUD and ending layers exist"
+        }
+      ],
+      "offline": [
+        {
+          "ok": true,
+          "message": "blocks.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "clouds.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "hud.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "input.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "island.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "main.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "player.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "random.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "sfx.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "sky.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "world.js is self-contained"
+        },
+        {
+          "ok": true,
+          "message": "index.html only references local files"
+        }
+      ],
+      "serve": [
+        {
+          "ok": true,
+          "message": "/ 200 text/html; charset=utf-8"
+        },
+        {
+          "ok": true,
+          "message": "/src/main.js 200 text/javascript; charset=utf-8"
+        },
+        {
+          "ok": true,
+          "message": "/src/shots.js 200 text/javascript; charset=utf-8"
+        },
+        {
+          "ok": true,
+          "message": "/src/sfx.js 200 text/javascript; charset=utf-8"
+        },
+        {
+          "ok": true,
+          "message": "/src/hud.js 200 text/javascript; charset=utf-8"
+        },
+        {
+          "ok": true,
+          "message": "/vendor/three.module.min.js 200 text/javascript; charset=utf-8"
+        }
+      ]
+    },
+    "browser": {
+      "browser": "Google Chrome (headed, --app window, CDP screenshots)",
+      "viewport": "1280x800",
+      "capturedAt": "2026-11-29T13:07:52.663Z",
+      "titleCheck": {
+        "attempted": true,
+        "before": "{\"hidden\":false,\"started\":false,\"titleClass\":true}",
+        "after": "{\"hidden\":true,\"started\":true,\"titleClass\":false,\"audio\":true,\"frames\":50}",
+        "afterParsed": {
+          "hidden": true,
+          "started": true,
+          "titleClass": false,
+          "audio": true,
+          "frames": 50
+        },
+        "pass": true
+      },
+      "consoleErrors": [],
+      "shots": [
+        {
+          "scene": "title",
+          "file": "screenshots/01-title.png",
+          "bytes": 647077,
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "scene": "cave",
+          "file": "screenshots/02-cave-sunstone.png",
+          "bytes": 225131,
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "scene": "bridge",
+          "file": "screenshots/03-bridge.png",
+          "bytes": 69794,
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "scene": "warning",
+          "file": "screenshots/04-warning.png",
+          "bytes": 169835,
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  },
+  "summary": {
+    "sourceFiles": 18,
+    "screenshots": 4,
+    "browserConsoleErrors": 0,
+    "titleScreenVerified": true,
+    "sourceChecksPassed": true
+  }
+}

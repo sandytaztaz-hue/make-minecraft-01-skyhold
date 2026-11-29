@@ -6,30 +6,748 @@
 <title>SKYHOLD</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { color-scheme: dark; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe8f7; }
-  #game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+  :root {
+    color-scheme: dark;
+    --ink: #eaf4ff;
+    --muted: #9fb6c8;
+    --panel: rgba(10, 22, 34, 0.62);
+    --panel-line: rgba(214, 240, 255, 0.18);
+    --accent: #ffd76a;
+    --bar: #7fd4ff;
+    --heavy: #ff8b66;
+  }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #cfe8f7;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  #game {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    color: var(--ink);
+    user-select: none;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- readouts: altitude + weight + sunstones ---------- */
+
+  #readouts {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    display: flex;
+    gap: 16px;
+    padding: 14px 16px 12px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    box-shadow: 0 10px 30px rgba(4, 14, 24, 0.22);
+  }
+
+  .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .altitude {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 74px;
+  }
+
+  .altitude-gauge {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 132px;
+  }
+
+  .altitude-track {
+    position: relative;
+    width: 12px;
+    height: 100%;
+    border-radius: 6px;
+    background: rgba(160, 205, 235, 0.16);
+    border: 1px solid rgba(180, 225, 255, 0.22);
+    overflow: hidden;
+  }
+
+  .altitude-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0%;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(to top, #8fe3ff, #d8f4ff);
+    transition: height 0.35s ease;
+  }
+
+  .altitude-track::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.5);
+  }
+
+  /* Close to the clouds: the meter flashes and turns hot. */
+  .altitude.is-low .altitude-track {
+    border-color: rgba(255, 138, 100, 0.85);
+    box-shadow: 0 0 14px rgba(255, 96, 64, 0.6);
+  }
+
+  .altitude.is-low .altitude-fill {
+    background: linear-gradient(to top, #ff5f3d, #ffc9a3);
+    animation: low-pulse 0.85s ease-in-out infinite;
+  }
+
+  .altitude.is-low .altitude-readout strong {
+    color: #ff8b66;
+    animation: low-pulse 0.85s ease-in-out infinite;
+  }
+
+  .altitude.is-low .caption {
+    color: #ff9d7c;
+  }
+
+  @keyframes low-pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .altitude-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+    padding-bottom: 2px;
+  }
+
+  .altitude-readout strong {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .altitude-readout span {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .caption {
+    font-size: 9.5px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 214px;
+  }
+
+  .stat-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .stat-figures {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+
+  .stat-cap {
+    color: var(--muted);
+    font-size: 10.5px;
+    margin-left: 2px;
+  }
+
+  .bar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(160, 205, 235, 0.16);
+    border: 1px solid rgba(180, 225, 255, 0.18);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #58c7ff, #a6ecff);
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+
+  .bar-fill.is-heavy {
+    background: linear-gradient(90deg, #ff9a6d, var(--heavy));
+  }
+
+  .sunstones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sunstone-count {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gem {
+    width: 10px;
+    height: 10px;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #fff0a8, #f5b722);
+    box-shadow: 0 0 8px rgba(255, 199, 74, 0.75);
+    border-radius: 2px;
+  }
+
+  /* ---------- goal ---------- */
+
+  #goal {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    color: var(--ink);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  #goal strong {
+    color: var(--accent);
+  }
+
+  /* ---------- crosshair ---------- */
+
+  #crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    opacity: 0.85;
+  }
+
+  #crosshair::before,
+  #crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 2px rgba(10, 30, 45, 0.9);
+  }
+
+  #crosshair::before {
+    left: 7px;
+    top: 0;
+    width: 2px;
+    height: 16px;
+  }
+
+  #crosshair::after {
+    left: 0;
+    top: 7px;
+    width: 16px;
+    height: 2px;
+  }
+
+  /* ---------- hotbar ---------- */
+
+  #hotbar {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hotbar-label {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(10, 22, 34, 0.5);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hotbar-label strong {
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    margin-left: 6px;
+    font-size: 11px;
+  }
+
+  .slots {
+    display: flex;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+  }
+
+  .slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 62px;
+    padding: 8px 4px 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.05);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  }
+
+  .slot.is-selected {
+    border-color: var(--accent);
+    background: rgba(255, 215, 106, 0.16);
+    transform: translateY(-2px);
+  }
+
+  .slot .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  .slot kbd {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-family: inherit;
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  .slot-name {
+    font-size: 10px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .slot.is-selected .slot-name {
+    color: var(--accent);
+  }
+
+  /* ---------- hint + toast ---------- */
+
   #hint {
+    position: absolute;
+    left: 50%;
+    bottom: 156px;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(10, 22, 34, 0.62);
+    border: 1px solid var(--panel-line);
+    color: var(--ink);
+    font-size: 12px;
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+  }
+
+  #hint.hidden {
+    opacity: 0;
+  }
+
+  #toast {
+    position: absolute;
+    left: 50%;
+    bottom: 210px;
+    transform: translate(-50%, 6px);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 139, 102, 0.92);
+    color: #201008;
+    font-weight: 700;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  #toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ---------- title screen ---------- */
+
+  body.is-title #hud {
+    visibility: hidden;
+  }
+
+  #title {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 6;
+    background: radial-gradient(
+      ellipse at 50% 44%,
+      rgba(8, 32, 52, 0.26),
+      rgba(8, 32, 52, 0.08) 46%,
+      rgba(6, 26, 44, 0.52) 100%
+    );
+  }
+
+  #title[hidden] {
+    display: none;
+  }
+
+  .title-card {
+    width: min(760px, calc(100vw - 40px));
+    padding: 0 20px;
+    text-align: center;
+  }
+
+  .title-kicker {
+    margin: 0 0 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: #eff8ff;
+    opacity: 0.86;
+    text-shadow: 0 2px 14px rgba(6, 30, 46, 0.6);
+  }
+
+  .title-word {
+    margin: 0 0 18px;
+    font-size: clamp(58px, 12.5vw, 140px);
+    font-weight: 900;
+    line-height: 0.94;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    color: #fff8e6;
+    text-shadow:
+      0 2px 0 rgba(126, 78, 22, 0.32),
+      0 24px 70px rgba(255, 199, 84, 0.5);
+  }
+
+  .title-rule {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 30px;
+    max-width: 470px;
+    padding: 10px 22px;
+    border-radius: 14px;
+    background: rgba(7, 27, 44, 0.38);
+    border: 1px solid rgba(220, 240, 255, 0.14);
+    font-size: 15px;
+    line-height: 1.6;
+    color: #f6fcff;
+    text-shadow: 0 2px 14px rgba(6, 30, 46, 0.7);
+  }
+
+  .play {
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    text-transform: uppercase;
+    padding: 15px 58px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 231, 166, 0.95);
+    background: linear-gradient(180deg, #fff3c8, #ffd563 52%, #f6b83c);
+    color: #352105;
+    box-shadow:
+      0 16px 40px rgba(34, 20, 4, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .play:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 20px 46px rgba(34, 20, 4, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .play:active {
+    transform: translateY(0);
+  }
+
+  .play:focus-visible {
+    outline: 3px solid #fff6d8;
+    outline-offset: 4px;
+  }
+
+  .title-controls {
     position: fixed;
     left: 50%;
-    bottom: 12%;
+    bottom: 26px;
     transform: translateX(-50%);
-    padding: 0.6rem 1.1rem;
-    border-radius: 999px;
-    background: rgba(12, 26, 38, 0.55);
-    color: #f2f8ff;
-    font: 0.95rem/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
+    margin: 0;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: #e6f5ff;
+    opacity: 0.85;
+    text-shadow: 0 2px 12px rgba(6, 30, 46, 0.8);
   }
-  #hint.hidden { opacity: 0; }
+
+  /* ---------- win / lose screen ---------- */
+
+  #hud.is-ended #hint,
+  #hud.is-ended #toast,
+  #hud.is-ended #goal,
+  #hud.is-ended #crosshair {
+    display: none;
+  }
+
+  #ending {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    background: radial-gradient(circle at 50% 35%, rgba(8, 20, 32, 0.55), rgba(4, 10, 18, 0.86));
+    backdrop-filter: blur(3px);
+    z-index: 5;
+  }
+
+  #ending[hidden] {
+    display: none;
+  }
+
+  .ending-card {
+    width: min(430px, calc(100vw - 48px));
+    padding: 28px 30px 26px;
+    border-radius: 20px;
+    background: rgba(12, 26, 40, 0.92);
+    border: 1px solid var(--panel-line);
+    box-shadow: 0 30px 80px rgba(2, 8, 14, 0.55);
+    text-align: center;
+  }
+
+  .ending-card[data-outcome='won'] {
+    border-color: rgba(255, 215, 106, 0.55);
+    box-shadow: 0 0 0 1px rgba(255, 215, 106, 0.18), 0 30px 80px rgba(2, 8, 14, 0.55);
+  }
+
+  .ending-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .ending-card[data-outcome='won'] .ending-kicker {
+    color: var(--accent);
+  }
+
+  .ending-title {
+    margin: 8px 0 10px;
+    font-size: 26px;
+    letter-spacing: 0.01em;
+  }
+
+  .ending-body {
+    margin: 0 0 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .ending-stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .ending-stats > div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(214, 240, 255, 0.1);
+  }
+
+  .ending-stats > div[hidden] {
+    display: none;
+  }
+
+  .ending-stats strong {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .restart {
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 12px 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 215, 106, 0.7);
+    background: linear-gradient(180deg, #ffe08a, var(--accent));
+    color: #241a05;
+    box-shadow: 0 10px 24px rgba(255, 199, 74, 0.24);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .restart:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px rgba(255, 199, 74, 0.32);
+  }
+
+  .restart:active {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 1040px) {
+    #goal { display: none; }
+  }
+
+  @media (max-width: 760px) {
+    #readouts { transform: scale(0.9); transform-origin: top left; }
+    #hint { display: none; }
+    .slot { width: 52px; }
+  }
 </style>
 </head>
-<body>
+<body class="is-title">
 <canvas id="game" aria-label="SKYHOLD: a floating island in the sky, walked in first person"></canvas>
-<div id="hint">Click to look around &middot; WASD to walk &middot; Space to jump &middot; Esc to release</div>
+
+<div id="hud">
+  <div id="readouts">
+    <div class="altitude">
+      <div class="label">Altitude</div>
+      <div class="altitude-gauge">
+        <div class="altitude-track"><div class="altitude-fill" data-altitude-fill></div></div>
+        <div class="altitude-readout">
+          <strong data-altitude-value>0</strong>
+          <span>m</span>
+        </div>
+      </div>
+      <div class="caption">above cloud line</div>
+    </div>
+
+    <div class="stats">
+      <div>
+        <div class="stat-head">
+          <span class="label">Total weight</span>
+          <span class="stat-figures">
+            <span data-weight-value>0</span><span class="stat-cap" data-weight-cap></span>
+          </span>
+        </div>
+        <div class="bar"><div class="bar-fill" data-weight-fill></div></div>
+      </div>
+
+      <div class="sunstones">
+        <span class="label">Sunstones</span>
+        <span class="sunstone-count"><span class="gem"></span><strong data-sunstones>0 / 12</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="goal">Dig out <strong>12 sunstones</strong> before the island sinks below the clouds</div>
+
+  <div id="crosshair" aria-hidden="true"></div>
+
+  <div id="hint">
+    Click to capture the mouse &middot; WASD walk &middot; Space jump &middot; Left click mine &middot; Right click place &middot; 1&ndash;6 pick a block &middot; Esc release
+  </div>
+
+  <div id="hotbar">
+    <div class="hotbar-label">Selected <strong data-selected>&mdash;</strong></div>
+    <div class="slots" data-slots></div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="ending" hidden>
+    <div class="ending-card" data-ending-card data-outcome="lost">
+      <div class="ending-kicker" data-ending-kicker>Run lost</div>
+      <h1 class="ending-title" data-ending-title>Swallowed by the clouds</h1>
+      <p class="ending-body" data-ending-body></p>
+      <div class="ending-stats">
+        <div>
+          <span class="label">Sunstones</span>
+          <strong data-ending-sunstones>0 / 12</strong>
+        </div>
+        <div data-ending-time-row hidden>
+          <span class="label">Time</span>
+          <strong data-ending-time>0:00</strong>
+        </div>
+      </div>
+      <button type="button" class="restart" data-restart>Restart</button>
+    </div>
+  </div>
+</div>
+
+<div id="title">
+  <div class="title-card">
+    <p class="title-kicker">A floating island, held up by what you dig</p>
+    <h1 class="title-word">SKYHOLD</h1>
+    <p class="title-rule">
+      Every block you place adds weight and sinks the island &mdash; every block you mine lifts it
+      back into the sky.
+    </p>
+    <button type="button" class="play" data-play>Play</button>
+    <p class="title-controls">
+      WASD walk &middot; Space jump &middot; Left click mine &middot; Right click place &middot;
+      1&ndash;6 pick a block
+    </p>
+  </div>
+</div>
+
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

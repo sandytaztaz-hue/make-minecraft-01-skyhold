@@ -1,43 +1,51 @@
-// Serve game/ over http://localhost:8080 so it can be played in a desktop browser.
-// Node standard library only, no dependencies, no build step: `node serve.mjs` (or --port 9000).
+// A tiny static server for the game folder: `node serve.mjs` (or `node serve.mjs --port 9000`).
+// Node's standard library only — no dependencies, no build step, nothing fetched from the network.
+
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const args = process.argv.slice(2);
-const portIndex = args.indexOf('--port');
-const requested = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
-const port = Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : 8080;
+const ROOT = resolve(fileURLToPath(new URL('./game', import.meta.url)));
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-};
+const MIME_TYPES = new Map([
+  ['.html', 'text/html; charset=utf-8'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.mjs', 'text/javascript; charset=utf-8'],
+  ['.css', 'text/css; charset=utf-8'],
+  ['.json', 'application/json; charset=utf-8'],
+  ['.png', 'image/png'],
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+  ['.svg', 'image/svg+xml'],
+  ['.ico', 'image/x-icon'],
+  ['.woff2', 'font/woff2'],
+]);
+
+// --port N, clamped to a usable range; anything odd falls back to 8080.
+function readPort(argv) {
+  const flag = argv.indexOf('--port');
+  if (flag === -1) return 8080;
+  const value = Number(argv[flag + 1]);
+  return Number.isInteger(value) && value > 0 && value < 65536 ? value : 8080;
+}
+
+const port = readPort(process.argv.slice(2));
 
 createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost');
   let pathname;
   try {
-    pathname = decodeURIComponent(url.pathname);
+    pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
   } catch {
     response.writeHead(400).end('bad request');
     return;
   }
+
   if (pathname.endsWith('/')) pathname += 'index.html';
 
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
+  // Resolve inside ROOT and refuse anything that escapes it (.., encoded slashes, etc.).
+  const file = resolve(join(ROOT, normalize(pathname)));
+  if (file !== ROOT && !file.startsWith(ROOT + sep)) {
     response.writeHead(403).end('forbidden');
     return;
   }
@@ -53,7 +61,7 @@ createServer((request, response) => {
   }
 
   response.writeHead(200, {
-    'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
+    'content-type': MIME_TYPES.get(extname(file).toLowerCase()) ?? 'application/octet-stream',
     'content-length': size,
     'cache-control': 'no-store',
   });

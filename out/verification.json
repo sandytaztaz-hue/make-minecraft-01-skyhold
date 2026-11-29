@@ -1,0 +1,263 @@
+{
+  "pass": true,
+  "syntax": [
+    {
+      "ok": true,
+      "message": "blocks.js parses"
+    },
+    {
+      "ok": true,
+      "message": "clouds.js parses"
+    },
+    {
+      "ok": true,
+      "message": "hud.js parses"
+    },
+    {
+      "ok": true,
+      "message": "input.js parses"
+    },
+    {
+      "ok": true,
+      "message": "island.js parses"
+    },
+    {
+      "ok": true,
+      "message": "main.js parses"
+    },
+    {
+      "ok": true,
+      "message": "player.js parses"
+    },
+    {
+      "ok": true,
+      "message": "random.js parses"
+    },
+    {
+      "ok": true,
+      "message": "sfx.js parses"
+    },
+    {
+      "ok": true,
+      "message": "shots.js parses"
+    },
+    {
+      "ok": true,
+      "message": "sky.js parses"
+    },
+    {
+      "ok": true,
+      "message": "world.js parses"
+    }
+  ],
+  "dom": [
+    {
+      "ok": true,
+      "message": "hud.js: #hud exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: #hint exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: #toast exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: #ending exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-altitude-fill] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-altitude-value] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-weight-fill] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-weight-value] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-weight-cap] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-sunstones] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-selected] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-slots] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-ending-card] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-ending-kicker] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-ending-title] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-ending-body] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-ending-sunstones] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-ending-time-row] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: [data-ending-time] exists"
+    },
+    {
+      "ok": true,
+      "message": "hud.js: .altitude exists"
+    },
+    {
+      "ok": true,
+      "message": "main.js: #game exists"
+    },
+    {
+      "ok": true,
+      "message": "main.js: #title exists"
+    },
+    {
+      "ok": true,
+      "message": "main.js: [data-play] exists"
+    },
+    {
+      "ok": true,
+      "message": "main.js: [data-restart] exists"
+    },
+    {
+      "ok": true,
+      "message": "shots.js: #title exists"
+    },
+    {
+      "ok": true,
+      "message": "shots.js: #shot-warning-style exists"
+    },
+    {
+      "ok": true,
+      "message": "shots.js: #ending exists"
+    },
+    {
+      "ok": true,
+      "message": "data-play (title Play button) exists"
+    },
+    {
+      "ok": true,
+      "message": "data-restart (restart button) exists"
+    },
+    {
+      "ok": true,
+      "message": "data-altitude-fill (altitude gauge fill) exists"
+    },
+    {
+      "ok": true,
+      "message": "data-slots (hotbar slots) exists"
+    },
+    {
+      "ok": true,
+      "message": "data-sunstones (sunstone tally) exists"
+    },
+    {
+      "ok": true,
+      "message": "title, HUD and ending layers exist"
+    }
+  ],
+  "offline": [
+    {
+      "ok": true,
+      "message": "blocks.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "clouds.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "hud.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "input.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "island.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "main.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "player.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "random.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "sfx.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "sky.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "world.js is self-contained"
+    },
+    {
+      "ok": true,
+      "message": "index.html only references local files"
+    }
+  ],
+  "serve": [
+    {
+      "ok": true,
+      "message": "/ 200 text/html; charset=utf-8"
+    },
+    {
+      "ok": true,
+      "message": "/src/main.js 200 text/javascript; charset=utf-8"
+    },
+    {
+      "ok": true,
+      "message": "/src/shots.js 200 text/javascript; charset=utf-8"
+    },
+    {
+      "ok": true,
+      "message": "/src/sfx.js 200 text/javascript; charset=utf-8"
+    },
+    {
+      "ok": true,
+      "message": "/src/hud.js 200 text/javascript; charset=utf-8"
+    },
+    {
+      "ok": true,
+      "message": "/vendor/three.module.min.js 200 text/javascript; charset=utf-8"
+    }
+  ]
+}

@@ -1,42 +1,46 @@
-// The stage: renderer, camera, lights, a gradient sky dome and a soft sun. Owns nothing about
-// the game itself beyond the scene the world is drawn into.
+// The stage the island hangs in: WebGL renderer, camera, lights, a gradient sky dome and a soft
+// sun with a halo. This module owns the scene and window resizing, nothing about gameplay.
 
 import * as THREE from '../vendor/three.module.min.js';
 
-const SKY_TOP = new THREE.Color('#3f93d8');
-const SKY_HORIZON = new THREE.Color('#d6ecfa');
-const SUN_DIRECTION = new THREE.Vector3(0.52, 0.6, 0.32).normalize();
+const ZENITH = new THREE.Color('#2f96e2');
+const HORIZON = new THREE.Color('#d8effc');
+const SUN_DIR = new THREE.Vector3(0.62, 0.34, 0.42).normalize(); // a low, warm afternoon sun
 
 export class Sky {
   constructor(canvas) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.Fog(SKY_HORIZON, 150, 560);
+    this.scene.fog = new THREE.Fog(HORIZON, 150, 560);
 
     this.camera = new THREE.PerspectiveCamera(72, 1, 0.1, 1800);
     this.camera.rotation.order = 'YXZ';
 
-    this.scene.add(new THREE.HemisphereLight(0xe8f6ff, 0xa8b6a0, 1.5));
+    this.scene.add(new THREE.HemisphereLight(0xf2fbff, 0xd8bfa0, 1.6));
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.25));
 
-    const sunLight = new THREE.DirectionalLight(0xfff6dd, 2.6);
-    sunLight.position.copy(SUN_DIRECTION).multiplyScalar(140);
-    this.scene.add(sunLight);
+    const sunlight = new THREE.DirectionalLight(0xfff6dd, 2.6);
+    sunlight.position.copy(SUN_DIR).multiplyScalar(140);
+    this.scene.add(sunlight);
 
-    this.scene.add(buildSkyDome());
-    this.scene.add(buildSun());
+    this.scene.add(createDome());
+    this.scene.add(createSun());
 
-    this.resize();
-    window.addEventListener('resize', () => this.resize());
+    this.fitWindow();
+    window.addEventListener('resize', () => this.fitWindow());
   }
 
-  resize() {
+  fitWindow() {
     const width = window.innerWidth;
-    const height = window.innerHeight;
+    const height = Math.max(window.innerHeight, 1);
     this.renderer.setSize(width, height, false);
-    this.camera.aspect = width / Math.max(height, 1);
+    this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   }
 
@@ -45,15 +49,16 @@ export class Sky {
   }
 }
 
-function buildSkyDome() {
-  const geometry = new THREE.SphereGeometry(1200, 24, 16);
+// A huge inside-out sphere shaded from pale horizon to deep blue overhead. Depth writing is off
+// and it draws first, so it behaves as an infinitely distant backdrop.
+function createDome() {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
     uniforms: {
-      topColor: { value: SKY_TOP },
-      horizonColor: { value: SKY_HORIZON },
+      topColor: { value: ZENITH },
+      horizonColor: { value: HORIZON },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDirection;
@@ -67,45 +72,73 @@ function buildSkyDome() {
       uniform vec3 horizonColor;
       varying vec3 vDirection;
       void main() {
-        float height = normalize(vDirection).y;
-        float blend = smoothstep(-0.06, 0.7, height);
+        float rise = normalize(vDirection).y;
+        float blend = smoothstep(-0.06, 0.7, rise);
         gl_FragColor = vec4(mix(horizonColor, topColor, blend), 1.0);
         #include <colorspace_fragment>
       }
     `,
   });
-  const dome = new THREE.Mesh(geometry, material);
+
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1200, 24, 16), material);
   dome.name = 'sky-dome';
   dome.frustumCulled = false;
   dome.renderOrder = -10;
   return dome;
 }
 
-// A warm disc and a wide, faint halo in the sun's direction.
-function buildSun() {
+// The sun: a warm disc with a soft glow painted into a canvas at load time (no image file), both
+// parked far away along SUN_DIR. A sprite keeps the glow facing the camera from any angle.
+function createSun() {
   const group = new THREE.Group();
   group.name = 'sun';
-  const position = SUN_DIRECTION.clone().multiplyScalar(950);
+  const spot = SUN_DIR.clone().multiplyScalar(900);
 
   const disc = new THREE.Mesh(
-    new THREE.SphereGeometry(26, 16, 12),
-    new THREE.MeshBasicMaterial({ color: 0xfffdf2, fog: false }),
+    new THREE.SphereGeometry(20, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xfff8e2, fog: false }),
   );
-  disc.position.copy(position);
-  group.add(disc);
+  disc.position.copy(spot);
 
-  const halo = new THREE.Mesh(
-    new THREE.SphereGeometry(70, 16, 12),
-    new THREE.MeshBasicMaterial({
-      color: 0xfff4c9,
+  const glow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: sunGlowTexture(),
+      color: 0xffd88a,
       transparent: true,
-      opacity: 0.18,
-      fog: false,
       depthWrite: false,
+      fog: false,
       blending: THREE.AdditiveBlending,
     }),
   );
-  halo.position.copy(position);
-  group.add(halo);
+  glow.scale.set(280, 280, 1);
+  glow.position.copy(spot);
+
+  group.add(disc, glow);
   return group;
+}
+
+function sunGlowTexture() {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(
+    size / 2,
+    size / 2,
+    0,
+    size / 2,
+    size / 2,
+    size / 2,
+  );
+  gradient.addColorStop(0, 'rgba(255, 252, 232, 0.95)');
+  gradient.addColorStop(0.16, 'rgba(255, 238, 176, 0.8)');
+  gradient.addColorStop(0.42, 'rgba(255, 205, 112, 0.3)');
+  gradient.addColorStop(1, 'rgba(255, 190, 90, 0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, size, size);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
